@@ -15,7 +15,10 @@ disable-model-invocation: true
 
 コミット、PR、Issue の作成は [references/git-rules.md](references/git-rules.md) の Git 運用ルールに従う。オーケストレーター自身も、各エージェントも、この作業で `main` へのマージや `main` 向けの PR 作成は行わない。
 
-エージェントの起動には、実行環境のサブエージェント機能（Claude Code の Agent ツールなど）を使う。停止したエージェントへの追加指示には、会話を継続できる手段（SendMessage など）を優先し、なければ経緯を指示に書き添えて新しく起動する。
+エージェントの起動手段は、実行環境で切り替える。
+
+- 環境変数 `ORCA_CLI_COMMAND` が設定されている場合は Orca 上で実行中と判断し、[references/orca.md](references/orca.md) に従って各エージェントを Orca ワーカーとして起動する。worktree の作成、依存タスクの開始、判断要求への回答は、orca.md の記述が以下の手順より優先する。
+- 設定されていない場合は、実行環境のサブエージェント機能（Claude Code の Agent ツールなど）を使う。停止したエージェントへの追加指示には、会話を継続できる手段（SendMessage など）を優先し、なければ経緯を指示に書き添えて新しく起動する。
 
 ## 1. Issue からタスクを取得する
 
