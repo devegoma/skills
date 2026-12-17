@@ -12,4 +12,3 @@
 - [dependency-audit-fix](skills/dependency-audit-fix/): パッケージマネージャーを検出し、依存関係の脆弱性監査と互換性を保つ自動修正を繰り返して、結果をテーブルで報告します。
 - [issue-tdd-orchestrator](skills/issue-tdd-orchestrator/): GitHub Issue のタスクを分解し、テスト・実装・レビューの各エージェントを指揮して、TDD で PR 作成、CI 確認、develop へのマージまで進めます。仕様にない判断は暫定決定して進め、Issue のコメントで人間に意見を求めます。
 - [tdd-from-plan](skills/tdd-from-plan/): 作業計画書の未完了項目を選び、TDDで実装して検証結果と進捗を計画書へ記録します。コード変更時は `tdd` スキル（[mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/tdd)）と [ponytail](https://github.com/DietrichGebert/ponytail/tree/main/skills/ponytail) スキルを事前に読み込みます。
-- [tdd-orchestrator](skills/tdd-orchestrator/): テスト専用・開発用・検証用のサブエージェントを順に動かし、テスト駆動で実装して機能テストを行い、`develop` 向けの PR を作成します。
