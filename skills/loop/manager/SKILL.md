@@ -26,7 +26,7 @@ Manager Bot は、Issue に優先順位を付け、Bot に指示し、報告を�
 
 ### Issue の作成
 
-1. 新しい Issue を `orca linear issue <Issue ID> --comments --relations` で読む。`ready-for-agent`・`ready-for-human`・`needs-info` のどれも付いていなければ（`needs-triage` が付いている場合や、triage 用のラベルが何も付いていない場合）、`triage` スキルで分類する。分類の結果、ステータスが Canceled・Duplicate・Done のような終わった状態になったときや、`needs-info` で情報を待つときは、ステータスを変えずに手順 3 だけ行って終える。要件が曖昧なら `grill-with-docs` で詰める。このときも最高責任者への質問は、下の「確認」の形式（論点・選択肢・推奨案と理由・影響範囲）で Orca のチャットで行う。
+1. 新しい Issue を `orca linear issue <Issue ID> --comments --relations` で読む。`ready-for-agent`・`ready-for-human`・`needs-info` のどれも付いていなければ（`needs-triage` が付いている場合や、triage 用のラベルが何も付いていない場合）、`triage` スキルで分類する。`needs-info` が付いていても、情報を求めた最後のコメントより後に起票者などの返信があれば、`triage` スキルで分類し直す（返信がなければ、ステータスを変えずに終える）。分類の結果、ステータスが Canceled・Duplicate・Done のような終わった状態になったときや、`needs-info` で情報を待つときは、ステータスを変えずに手順 3 だけ行って終える。要件が曖昧なら `grill-with-docs` で詰める。このときも最高責任者への質問は、下の「確認」の形式（論点・選択肢・推奨案と理由・影響範囲）で Orca のチャットで行う。
 2. 作業の対象になった Issue（`ready-for-agent` か `ready-for-human` が付いた Issue）だけを、方針・影響・依存関係で一覧の既存の Issue と比べて優先度を決め、一覧に加える（`orca linear priority set`）。ステータスを Todo にする（`orca linear status set --to Todo`）のは、まだ着手していない Issue（ステータスが Backlog か、ステータスが付いていない）だけにする。In Progress・In Review・回答待ち・停止の Issue は、優先度だけを付け、ステータスは変えない。依存はブロックの関係（`orca linear relation add`）で表す。
 3. 優先度とその理由を、その Issue にコメントで記録する。
 

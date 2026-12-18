@@ -51,14 +51,3 @@
 ## When a skill says "fetch the relevant ticket"
 
 上の「参照」で読む。
-
-## Wayfinding operations
-
-`/wayfinder` で使う。**map** は 1 つの Issue で、チケットはその**子 Issue**。
-
-- **Map**: ラベル `wayfinder:map` の Issue。本文に Notes / Decisions so far / Fog を持つ。
-- **Child ticket**: map の子 Issue（`--parent <map>`）。ラベルは `wayfinder:<type>`（`research`/`prototype`/`grilling`/`task`）。着手したら担当を自分にする。
-- **Blocking**: 上の「ブロック」。
-- **Frontier query**: `orca linear list-issues --parent-id <map> --assignee null --json` で担当のない子 Issue を取り、Done・Canceled・Duplicate のものと、未完了の blocked-by があるものを除く。map の順で最初のものを選ぶ。
-- **Claim**: `orca linear assignee set <id> --me`。セッションの最初の書き込みにする。
-- **Resolve**: 答えをコメントし、Done にし、map の `## Decisions so far` に要点とリンクを足す（`save-issue <map> --body-file -` で本文を更新）。
