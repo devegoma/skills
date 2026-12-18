@@ -2,6 +2,13 @@
 # マネージャー Bot の自動実行（2件）を作成する。
 # 実行前に `orca automations trigger-options --bot マネージャー` で、使えるトリガーを確認する。
 # 同名の自動実行が既にある場合は、`orca automations list` で確認してから、edit か remove で整える。
+#
+# プロンプトのパスは、このリポジトリではなくマネージャー Bot のホームから見たパスで書く。
+# --bot の自動実行は Bot のホーム（Orca のフォルダ。例: ~/.orca/bots/bot、git のチェックアウトではない）で動き、
+# ホームにはこのリポジトリのファイルが次のパスで置かれる（詳しくは README.md の「プロンプトのパス」）。
+#   skills/manager/SKILL.md      <- skills/loop/manager/SKILL.md
+#   skills/PROTOCOL.md           <- skills/loop/PROTOCOL.md
+#   docs/agents/issue-tracker.md <- docs/agents/issue-tracker.md
 set -euo pipefail
 
 BOT="マネージャー"
