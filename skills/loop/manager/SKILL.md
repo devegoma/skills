@@ -36,10 +36,11 @@ Manager Bot は、Issue に優先順位を付け、Bot に指示し、報告を�
 
 1. 対象リポジトリのプロジェクトの未対応の Issue（QA Bot が起票したバグを含む）のうち、優先度がないか Backlog のままのものを `orca linear list-issues --team DEV --project <プロジェクト>` で拾い、「Issue の作成」の手順 1〜3 を行う。
 2. 一覧全体の優先度と並び順を見直す。
-3. 一覧の上から、Todo でブロックされていない Issue を Developer Bot に指示し、In Progress にする。大きな要求は先に `to-spec` で仕様に、`to-tickets` でチケットに分ける。
-4. 「異常の検知」を行う。
+3. 一覧の上から、Todo でブロックされておらず、`ready-for-agent` が付いた Issue を Developer Bot に指示し、In Progress にする。大きな要求は先に `to-spec` で仕様に、`to-tickets` でチケットに分ける。`ready-for-agent` が付いていない Issue は Developer Bot に指示しない。
+4. `ready-for-human` が付いた Todo の Issue は、Developer Bot に渡さない。まだ最高責任者に知らせていなければ、Orca のチャットで「人間の作業が必要な Issue」として、Issue ID・タイトル・人間の作業が必要な理由を知らせ、そのことを Issue にコメントで記録する（見出しは `**[確認]** Manager Bot → 最高責任者`）。知らせ済みかは、この記録コメントの有無で判断する。
+5. 「異常の検知」を行う。
 
-完了の条件: 未対応の Issue がすべて優先度とステータスを持ち、着手できる最上位の Issue が In Progress になっている。異常の検知を終えている。
+完了の条件: 未対応の Issue がすべて優先度とステータスを持ち、`ready-for-agent` が付いた着手できる最上位の Issue が In Progress になっている。`ready-for-human` の Issue は最高責任者に知らせ済みである。異常の検知を終えている。
 
 ### Bot からの報告
 
