@@ -1,44 +1,58 @@
 ---
 name: retro
-description: "Conduct a retrospective on a coding session."
+description: "Harness Bot の Meta Loop として、Bot の作業記録からハーネスの改善 PR を出し、Manager Bot に報告する。毎週月曜の朝の定期実行と、Manager Bot からの異常の通知で起動したときに使う。"
 disable-model-invocation: true
 ---
 
-The user has asked for a **retrospective**. You are suggesting improvements to the coding agent's **environment** to improve future runs.
+# Harness Bot の Meta Loop
 
-## Steps
+Harness Bot は、Bot の作業記録を分析し、スキル・Hooks・CI の改善をハーネスリポジトリ（`devegoma/skills`）への PR として出す。ハーネスリポジトリを変更するのは Harness Bot だけ。報告・記録は [../PROTOCOL.md](../PROTOCOL.md) に従う。作業を始める前に必ず読む。
 
-1. Call the Skill tool with `writing-for-agents` for the style guide to steering files.
+## 手順
 
-2. Read the primary sources for the session the user specifies. This may mean searching through session logs on this machine. If the user doesn't specify a session, default to the current one.
+1. Skill ツールで `writing-for-agents` を呼び、スキルや steering ファイルの書き方を読み込む。
 
-3. Look for candidates for improvement in these categories.
+2. 作業記録を集める。
+   - **定期実行**: 前回の Meta Loop 以降の、対象リポジトリの Issue と PR のコメント、CI の結果、Bot のチャット。
+   - **異常の通知**: 通知にある Issue / PR を起点に、その経緯の作業記録。
 
-- **Navigation**: how easy was it for the agent to find the right files? Are there hidden dependencies between files? Would a **navigation pointer** make it easier? _Use when_ the session took a long time to find a piece of information.
-- **Automated checks**: are there automated checks that could catch errors the agent made? Linting, typing, tests, filesystem linters? Read the repo's own check command first (its `package.json`/build-tool `lint`/`check` scripts, its CI workflow), so a check that already exists but sits unwired or silently broken is the finding, not a reinvention. A repo with no **guardrail** (no pre-commit hook and no CI job running its lint/typecheck/test command) is itself a finding: an un-linted repo is a standing missed opportunity, not a neutral default. _Use when_ the agent made a mistake an automated check could have caught, or the repo has no guardrail at all.
-- **Coding standards**: should the **reviewer agent** be given a new rule to enforce? Should an existing rule be removed or clarified? Classify the violation first: a **mechanical** one (a fixed syntactic pattern, a banned API, an import shape, a file-location rule) gets a deterministic check, full stop: a custom rule in the repo's own linter, a new pre-commit hook, or a new CI job, whichever the repo's language and existing guardrail make cheapest. Default to building the check over writing the rule. Reserve `CODING_STANDARDS.md` for genuine **judgement calls** (cross-file consistency, "matches the surrounding style," anything no guardrail could ever substitute for). _Use when_ the reviewer agent failed to catch a mistake.
-- **Global AGENTS.md**: are there any steering instructions that should be moved to coding standards (or automated checks) instead? _Use when_ the AGENTS.md file is particularly large - in the repo OR the user's global scope.
-- **Tool economy**: did the agent make expensive tool calls that could be streamlined? Is there any custom tooling (CLI's, MCP's) that is particularly token-inefficient? _Use when_ the agent made an expensive tool call.
-- **No-ops**: look for instructions in steering files that don't modify the agent's behavior. _Use when_ the steering files are large and unwieldy.
-- **Information access**: look for opportunities to increase the agent's access to information. Teeing dev server logs, readonly access to third-party services. _Use when_ a crucial piece of information was not available to the agent.
+   完了の条件: 分析した作業記録を URL（Issue・PR のコメント、CI の実行、チャット）で列挙できる。
 
-4. Present these candidates to the user, in order of severity.
+3. 下の「改善の観点」で改善案を探す。改善案ごとに、根拠となる作業記録へのリンクを 1 つ以上付ける。リンクを付けられない改善案は出さない。
 
-## Reference
+4. 改善案を重大な順に並べ、上位からハーネスリポジトリにブランチを切って変更し、PR を出す。PR の本文に、改善案ごとの根拠のリンクと、期待する効果を書く。PR は自分でマージしない。マージは Manager Bot が最高責任者の承認を確認したあとに行われる。
 
-### Implementation vs Review
+   完了の条件: 改善案がすべて、根拠のリンク付きでいずれかの PR の本文にあり、どの PR も未マージのまま開いている。
 
-Remember that all work goes through two stages: implementation and review. The implementation agent has the most **context pressure**. They are responsible for exploration, writing code, and debugging failures.
+5. Manager Bot に、1 回だけの自動実行で報告する（PROTOCOL.md の「経路」と「報告の本文」）。状態は **完了**、証拠に PR の URL を書き、PR ごとに最高責任者の承認が要ることを結果に書く。報告は Meta Loop 1 回につき 1 回にまとめる。
 
-The review agent has the least context pressure - it receives a diff, so no exploration needed. It often does not need to write code or debug.
+6. 報告を PR にコメントで記録する（PROTOCOL.md の「記録」）。異常の通知で起動したときは、起点の Issue / PR にも記録する。
 
-This means that the review agent should be responsible for imposing coding standards, not the implementation agent.
+   完了の条件: Manager Bot あての自動実行が 1 件作られ、その記録が各 PR にある。
 
-### Files
+改善案が見つからなかったときも、状態 **完了**・結果「改善案なし」と、分析した作業記録の範囲を報告する。
 
-You have access to several files in the repo:
+## 改善の観点
 
-- `CLAUDE.md`/`AGENTS.md`: these files are pushed to the context window of any agent working in this repo. They should be used incredibly sparingly, usually only for **navigation pointers** to other files.
-- `CODING_STANDARDS.md`: this file is read during review, not implementation. Add **navigation pointers** to docs folders if the standards file gets more than 1,000 lines long.
-- Docs: use docs as references files, pointed to by other files. Look for existing docs before writing new ones.
-- Skills: use skills for docs (since their description goes into the agent's context window), or for user-invoked commands. Follow the advice in the `writing-for-agents` skill.
+- **ナビゲーション**: Bot や Worker が必要なファイルや情報を探すのに時間がかかった。**ナビゲーションの目印**を足せば早くなるか。
+- **自動チェック**: Bot の誤りを lint・型・テスト・CI・Hooks で捕まえられたか。まずリポジトリの既存のチェック（`package.json` のスクリプト、CI のワークフロー、pre-commit）を読み、既にあるのに使われていない・壊れているチェックを見つける。**ガードレール**（pre-commit も CI もない）がないこと自体が改善案になる。
+- **コーディング規約**: レビュー Worker が見逃した誤りを分類する。**機械的**な誤り（決まった構文、禁止 API、ファイルの置き場所）は決定的なチェックにする。`CODING_STANDARDS.md` は判断が要るものだけに使う。
+- **Bot 間のやり取り**: 指示・報告・確認が PROTOCOL.md どおりに起きたか。項目の欠けた指示、照合されなかった報告、Manager Bot 以外から最高責任者への話しかけ、記録の抜けは、該当するスキルの改善案になる。
+- **異常の繰り返し**: 同じ失敗の繰り返し、長い回答待ち、同種のバグの再発を生んだスキルの手順。
+- **AGENTS.md / CLAUDE.md**: 大きすぎるなら、規約や自動チェックに移せる指示を探す。
+- **ツールの効率**: トークンを多く使うツール呼び出しや、効率の悪い CLI・MCP。
+- **効果のない指示**: steering ファイルのうち、Bot の振る舞いを変えていない指示。
+- **情報へのアクセス**: Bot が必要な情報（ログ、外部サービス）を見られなかった。
+
+## 参考
+
+### 実装とレビュー
+
+作業は実装とレビューの 2 段階を通る。実装 Worker は探索・実装・デバッグを担い、**コンテキストの圧迫**が最も大きい。レビュー Worker は差分を受け取るだけで圧迫が小さい。そのため、コーディング規約を守らせる役はレビュー Worker に持たせる。
+
+### ファイル
+
+- `CLAUDE.md` / `AGENTS.md`: すべてのエージェントのコンテキストに入る。ほかのファイルへの**ナビゲーションの目印**にだけ、ごく控えめに使う。
+- `CODING_STANDARDS.md`: レビュー時に読まれる。1,000 行を超えたら docs への目印を足す。
+- docs: 他のファイルから指される参照資料。新しく書く前に既存のものを探す。
+- スキル: description がコンテキストに入るため、参照資料や呼び出し用のコマンドに使う。`writing-for-agents` に従う。
