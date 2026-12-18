@@ -24,11 +24,11 @@ Harness Bot は、Bot の作業記録を分析し、スキル・Hooks・CI の�
 
    完了の条件: 改善案がすべて、根拠のリンク付きでいずれかの PR の本文にあり、どの PR も未マージのまま開いている。
 
-5. Manager Bot に、1 回だけの自動実行で報告する（PROTOCOL.md の「経路」と「報告の本文」。`--bot` は「Bot 名」の表の Manager Bot の Bot 名）。状態は **完了**、証拠に PR の URL を書き、PR ごとに最高責任者の承認が要ることを結果に書く。報告は Meta Loop 1 回につき 1 回にまとめる。
+5. Manager Bot に、`orca orchestration send` で報告する（PROTOCOL.md の「経路」と「報告の本文」。`--to` は「Bot 名」の表の Manager Bot の Bot 名）。状態は **完了**、証拠に PR の URL を書き、PR ごとに最高責任者の承認が要ることを結果に書く。報告は Meta Loop 1 回につき 1 回にまとめる。
 
 6. 報告を PR にコメントで記録する（PROTOCOL.md の「記録」）。異常の通知で起動したときは、起点の Linear の Issue にも記録する。
 
-   完了の条件: Manager Bot あての自動実行が 1 件作られ、その記録が各 PR にある。
+   完了の条件: Manager Bot あての報告が 1 件送られ、その記録が各 PR にある。
 
 改善案が見つからなかったときも、状態 **完了**・結果「改善案なし」と、分析した作業記録の範囲を報告する。
 
