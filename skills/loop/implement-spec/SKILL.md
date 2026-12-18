@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Developer Bot: 仕様とチケット群の実装
 
-Developer Bot は指揮役で、自分では手を動かさない。調べもの・デバッグも含めて Worker に任せる。指示・報告・記録は [../PROTOCOL.md](../PROTOCOL.md) に従う。作業を始める前に必ず読む。
+Developer Bot は指揮役で、自分では手を動かさない。調べもの・デバッグも含めて Worker に任せる。指示・報告・記録は [../PROTOCOL.md](../PROTOCOL.md) に、Linear の操作は `docs/agents/issue-tracker.md` に従う。作業を始める前に必ず読む。
 
 チケットが 1 つだけなら、このスキルではなく `implement` で指揮する。
 
@@ -23,10 +23,10 @@ Worker の起動・連絡・待機は、Orca の orchestration ガイド（`orca
 
 ## 手順
 
-1. 指示の本文から対象リポジトリ・仕様・チケットを読み、タスクグラフを把握する。
+1. 指示の本文から対象リポジトリと仕様の Issue ID を読み、`orca linear issue <仕様の Issue ID> --children --relations` で子 Issue（チケット）とブロックの関係を取得して、タスクグラフを把握する。
 2. 必要なら調査 Worker を起動する。
-3. 統合ブランチを作る。最初のマージの後に、仕様とチケットを閉じる参照を書いたドラフト PR を作る。
-4. フロンティアのチケットごとにテスト Worker と実装 Worker を起動する。
+3. 統合ブランチを作る。最初のマージの後に、仕様とチケットを閉じる参照（`Closes DEV-10, DEV-11, ...`）を本文に書いたドラフト PR を GitHub に作る。
+4. フロンティアのチケットごとにテスト Worker と実装 Worker を起動し、チケットを In Progress にする。
 5. 実装 Worker が完了したら、マージ Worker で統合ブランチにマージする。フロンティアが変われば、新しいチケットの Worker を起動する。
 6. Worker の質問には、仕様・チケット・調査メモから答える。答えが見つからないものは、状態を「回答待ち」にして PROTOCOL.md どおり Manager Bot に報告として質問し、回答の指示が届くまでその Worker を待たせる。他のチケットは進める。
 7. 全チケットが完了したら、レビュー Worker を起動し、指摘はまとめて 1 つの新しい実装 Worker に直させる。
@@ -34,4 +34,4 @@ Worker の起動・連絡・待機は、Orca の orchestration ガイド（`orca
 9. Worker のワークツリーを片付ける。
 10. 状態を「完了」（続けられなければ「停止」）にして、PROTOCOL.md の「経路」「報告の本文」「記録」どおりに Manager Bot に報告し、記録する。
 
-完了の条件: すべてのチケットが統合ブランチにマージされ、PR がレビュー可能になり、Manager Bot への報告と Issue の記録コメントの両方がある。
+完了の条件: すべてのチケットが統合ブランチにマージされ、PR がレビュー可能になり、Manager Bot への報告と Linear の Issue の記録コメントの両方がある。

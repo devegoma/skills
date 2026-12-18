@@ -4,11 +4,11 @@
 
 ### Issue tracker
 
-Issues are tracked in GitHub Issues (`devegoma/skills`) via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+課題は Linear（チーム `Devegoma`、キー `DEV`。対象リポジトリごとのプロジェクト）で管理し、`orca linear` で操作する。コードと PR は GitHub。See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
-Uses the five default triage labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+Uses the four triage labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`); `wontfix` is the `Canceled` status. See `docs/agents/triage-labels.md`.
 
 ### Domain docs
 
