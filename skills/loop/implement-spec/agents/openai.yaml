@@ -1,5 +1,5 @@
 interface:
   display_name: "Implement Spec"
-  short_description: "Implement the result of /to-spec and /to-tickets in code."
+  short_description: "Developer Bot: 仕様とチケット群を Worker で PR にする"
 policy:
   allow_implicit_invocation: false
