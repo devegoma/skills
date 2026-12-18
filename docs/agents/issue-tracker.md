@@ -14,7 +14,7 @@
 - **参照**: `orca linear issue DEV-12 --comments --relations`。子 Issue も要るときは `--children`、すべては `--full`。
 - **一覧**: `orca linear list-issues --team DEV --project <プロジェクト> --state <ステータス> --label <ラベル> --json`。キーワード検索は `--query`、閉じたものを含めるときは `--include-archived`。ページが続くときは返った `--cursor` で次を取る。
 - **サブ Issue**: 作成時に `--parent DEV-10`。既存の Issue は `orca linear save-issue DEV-12 --parent-id DEV-10`。
-- **ブロック**: `orca linear relation add DEV-12 --related DEV-11 --type blocked-by`（DEV-11 が DEV-12 をブロックする）。チケットは、ブロックしている Issue がすべて Done か Canceled になったら着手できる。数えるには `orca linear issue DEV-12 --relations` で blocked-by の相手のステータスを見る。
+- **ブロック**: `orca linear relation add DEV-12 --related DEV-11 --type blocked-by`（DEV-11 が DEV-12 をブロックする）。チケットは、ブロックしている Issue がすべて Done・Canceled・Duplicate のどれかになったら着手できる。数えるには `orca linear issue DEV-12 --relations` で blocked-by の相手のステータスを見る。
 - **コメント**: `orca linear comment add DEV-12 --body-file -`。
 - **ラベル**: 追加は `orca linear label add DEV-12 --label <ラベル>`、外すのは `orca linear label remove`。`label set` は全ラベルを置き換えるので、1 つだけ変えるときは使わない。
 - **ステータス**: `orca linear status set DEV-12 --to "In Progress"`。名前は `orca linear team states --team DEV` の表記どおりに書く。
@@ -59,6 +59,6 @@
 - **Map**: ラベル `wayfinder:map` の Issue。本文に Notes / Decisions so far / Fog を持つ。
 - **Child ticket**: map の子 Issue（`--parent <map>`）。ラベルは `wayfinder:<type>`（`research`/`prototype`/`grilling`/`task`）。着手したら担当を自分にする。
 - **Blocking**: 上の「ブロック」。
-- **Frontier query**: `orca linear list-issues --parent-id <map> --assignee null --json` で担当のない子 Issue を取り、Done・Canceled のものと、未完了の blocked-by があるものを除く。map の順で最初のものを選ぶ。
+- **Frontier query**: `orca linear list-issues --parent-id <map> --assignee null --json` で担当のない子 Issue を取り、Done・Canceled・Duplicate のものと、未完了の blocked-by があるものを除く。map の順で最初のものを選ぶ。
 - **Claim**: `orca linear assignee set <id> --me`。セッションの最初の書き込みにする。
 - **Resolve**: 答えをコメントし、Done にし、map の `## Decisions so far` に要点とリンクを足す（`save-issue <map> --body-file -` で本文を更新）。
