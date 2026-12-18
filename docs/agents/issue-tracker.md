@@ -1,50 +1,64 @@
-# Issue tracker: GitHub
+# Issue tracker: Linear
 
-Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all operations.
+課題（Issue・仕様・チケット）は Linear で管理する。コードと PR は GitHub に置く。
 
-## Conventions
+- **チーム**: `Devegoma`（キー `DEV`）。Issue ID は `DEV-12` の形。
+- **プロジェクト**: 対象リポジトリごとに 1 つ。プロジェクト名はリポジトリ名（例 `dailygreen`）。起票では必ず `--project` を付ける。
+- **ツール**: Orca の `orca linear` コマンドを使う。オプションの詳細は `orca linear <コマンド> --help` で確かめる。`orca linear` が使えない環境では、Linear の MCP ツール（`save_issue`・`list_issues`・`save_comment` など）で同じ操作をする。
+- **PR との連携**: Linear の GitHub 連携で Issue と PR をつなぐ。PR の本文に Issue ID を書く（閉じるなら `Closes DEV-12`、参照だけなら `Refs DEV-12`）。ブランチ名に Issue ID を入れてもよい。
+- **GitHub Issue との同期**: プロジェクトの Issue は、対象リポジトリの GitHub Issue と双方向に同期される。Linear に起票すると同じ内容の GitHub Issue が自動でできる。Issue の操作（起票・コメント・ラベル・ステータス・クローズ）は Linear だけで行い、同期でできた GitHub Issue には触れない。GitHub 側で閉じると Linear 側も Canceled になる。重複の確認も Linear の Issue だけを見る。
 
-- **Create an issue**: `gh issue create --title "..." --body "..."`. Use a heredoc for multi-line bodies.
-- **Read an issue**: `gh issue view <number> --json number,title,body,labels,comments`.
-- **List issues**: `gh issue list --state open --json number,title,body,labels,comments --jq '[.[] | {number, title, body, labels: [.labels[].name], comments: [.comments[].body]}]'` with appropriate `--label` and `--state` filters.
-- **Make an issue a sub-issue of a parent**: `gh issue create --parent <parent> ...`, or `gh issue edit <parent> --add-sub-issue <child>` afterwards (`gh` 2.94+). Older `gh`: `gh api --method POST repos/<owner>/<repo>/issues/<parent>/sub_issues -F sub_issue_id=<child-db-id>` (database id, as in **Blocking** below). Without sub-issues, put `Part of #<parent>` at the top of the child body.
-- **Blocking**: GitHub's **native issue dependencies**, the canonical, UI-visible representation. Add an edge with `gh issue create --blocked-by <n>,<n> ...` or `gh issue edit <child> --add-blocked-by <blocker>` (`gh` 2.94+). Older `gh`: `gh api --method POST repos/<owner>/<repo>/issues/<child>/dependencies/blocked_by -F issue_id=<blocker-db-id>`, where `<blocker-db-id>` is the blocker's numeric **database id** (`gh api repos/<owner>/<repo>/issues/<n> --jq .id`, _not_ the `#number` or `node_id`). Where dependencies aren't available, fall back to a `Blocked by: #<n>, #<n>` line at the top of the child body. A ticket is unblocked when every blocker is closed.
-- **Count open blockers**: `gh api repos/<owner>/<repo>/issues/<n> --jq .issue_dependencies_summary.blocked_by` (open blockers only; 0 means startable). `gh issue view <n> --json blockedBy` also lists closed blockers, so filter it: `--jq '[.blockedBy.nodes[] | select(.state == "OPEN")] | length'`.
-- **Comment on an issue**: `gh issue comment <number> --body "..."`
-- **Apply / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`
-- **Close**: post the explanation with `gh issue comment <number> --body "..."`, then `gh issue close <number>`. On an already-closed issue, `gh issue close --comment` drops the comment and still exits 0.
+## 操作
 
-Infer the repo from `git remote -v`; `gh` does this automatically when run inside a clone.
+- **作成**: `orca linear create --team DEV --project <プロジェクト> --title "..." --body-file - --label <ラベル>`。複数行の本文は標準入力（ヒアドキュメント）で渡す。
+- **参照**: `orca linear issue DEV-12 --comments --relations`。子 Issue も要るときは `--children`、すべては `--full`。
+- **一覧**: `orca linear list-issues --team DEV --project <プロジェクト> --state <ステータス> --label <ラベル> --json`。キーワード検索は `--query`、閉じたものを含めるときは `--include-archived`。ページが続くときは返った `--cursor` で次を取る。
+- **サブ Issue**: 作成時に `--parent DEV-10`。既存の Issue は `orca linear save-issue DEV-12 --parent-id DEV-10`。
+- **ブロック**: `orca linear relation add DEV-12 --related DEV-11 --type blocked-by`（DEV-11 が DEV-12 をブロックする）。チケットは、ブロックしている Issue がすべて Done・Canceled・Duplicate のどれかになったら着手できる。数えるには `orca linear issue DEV-12 --relations` で blocked-by の相手のステータスを見る。
+- **コメント**: `orca linear comment add DEV-12 --body-file -`。
+- **ラベル**: 追加は `orca linear label add DEV-12 --label <ラベル>`、外すのは `orca linear label remove`。`label set` は全ラベルを置き換えるので、1 つだけ変えるときは使わない。
+- **ステータス**: `orca linear status set DEV-12 --to "In Progress"`。名前は `orca linear team states --team DEV` の表記どおりに書く。
+- **優先度**: `orca linear priority set DEV-12 --to urgent|high|medium|low`。
+- **担当**: `orca linear assignee set DEV-12 --me`。
+- **クローズ**: 理由をコメントしてから、`status set --to Done`（完了）、`Canceled`（対応しない）、`Duplicate`（重複。先に `relation add --type duplicate-of` で元の Issue につなぐ）のどれかにする。
 
-File issues only into the user's own repo. Never file into `mattpocock/skills` (the repo these skills come from) unless the user owns it. In a fork, `gh` can default to the upstream parent, so before the first `gh issue create` of a session, check the target with `gh repo view --json nameWithOwner` and confirm it with the user if it is not their repo.
+起票先のプロジェクトは対象リポジトリのものにする。
+
+## ステータス
+
+| ステータス | 意味 |
+| --- | --- |
+| Backlog | 未トリアージ・未計画 |
+| Todo | 未着手（着手してよい） |
+| In Progress | 作業中 |
+| In Review | PR がレビュー待ち |
+| 回答待ち | 質問や確認の答えを待っている |
+| 停止 | 続けられず止まっている |
+| Done | 完了 |
+| Canceled | 対応しない |
+| Duplicate | 重複 |
 
 ## Pull requests as a triage surface
 
-**PRs as a request surface: no.** _(Set to `yes` if this repo treats external PRs as feature requests; `/triage` reads this flag.)_
+**PRs as a request surface: no.** _（外部の PR を要望として扱うなら `yes` にする。`/triage` がこの値を読む。）_
 
-When set to `yes`, PRs run through the same labels and states as issues, using the `gh pr` equivalents:
-
-- **Read a PR**: `gh pr view <number>`, then `gh pr view <number> --comments` (off a TTY, `--comments` prints only the comments, not the body), and `gh pr diff <number>` for the diff.
-- **List external PRs for triage**: `gh api --paginate 'repos/{owner}/{repo}/pulls?state=open' --jq '.[] | select(.author_association | IN("OWNER","MEMBER","COLLABORATOR") | not) | {number, title, author: .user.login, author_association, labels: [.labels[].name]}'`.
-- **Comment / label / close**: `gh pr comment`, `gh pr edit --add-label`/`--remove-label`, `gh pr close`.
-
-GitHub shares one number space across issues and PRs, so a bare `#42` may be either: resolve with `gh pr view 42` and fall back to `gh issue view 42`.
+`yes` のときは、PR を Linear の Issue に起票し直してからトリアージする。PR の読み書きは `gh pr view` / `gh pr comment` を使う。
 
 ## When a skill says "publish to the issue tracker"
 
-Create a GitHub issue.
+上の「作成」で Linear の Issue を作る。
 
 ## When a skill says "fetch the relevant ticket"
 
-Read it as in **Read an issue** above.
+上の「参照」で読む。
 
 ## Wayfinding operations
 
-Used by `/wayfinder`. The **map** is a single issue with **child** issues as tickets.
+`/wayfinder` で使う。**map** は 1 つの Issue で、チケットはその**子 Issue**。
 
-- **Map**: a single issue labelled `wayfinder:map`, holding the Notes / Decisions-so-far / Fog body. `gh issue create --label wayfinder:map`.
-- **Child ticket**: an issue linked to the map as a GitHub sub-issue (see **Make an issue a sub-issue of a parent**). Where sub-issues aren't enabled, add the child to a task list in the map body and put `Part of #<map>` at the top of the child body. Labels: `wayfinder:<type>` (`research`/`prototype`/`grilling`/`task`). Once claimed, the ticket is assigned to the driving dev.
-- **Blocking**: see **Blocking** under Conventions.
-- **Frontier query**: list the map's open sub-issues with no assignee and no open blocker, in map order; the first wins. `gh api --paginate repos/{owner}/{repo}/issues/<map>/sub_issues --jq '.[] | select(.state == "open" and (.assignees | length) == 0 and .issue_dependencies_summary.blocked_by == 0) | "#\(.number) \(.title)"'`. Without sub-issues, read the children from the map's task list instead, and drop any with an assignee or an open issue in its `Blocked by` line.
-- **Claim**: `gh issue edit <n> --add-assignee @me`, the session's first write.
-- **Resolve**: `gh issue comment <n> --body "<answer>"`, then `gh issue close <n>`, then add a context pointer (gist + link) under the map's `## Decisions so far` heading.
+- **Map**: ラベル `wayfinder:map` の Issue。本文に Notes / Decisions so far / Fog を持つ。
+- **Child ticket**: map の子 Issue（`--parent <map>`）。ラベルは `wayfinder:<type>`（`research`/`prototype`/`grilling`/`task`）。着手したら担当を自分にする。
+- **Blocking**: 上の「ブロック」。
+- **Frontier query**: `orca linear list-issues --parent-id <map> --assignee null --json` で担当のない子 Issue を取り、Done・Canceled・Duplicate のものと、未完了の blocked-by があるものを除く。map の順で最初のものを選ぶ。
+- **Claim**: `orca linear assignee set <id> --me`。セッションの最初の書き込みにする。
+- **Resolve**: 答えをコメントし、Done にし、map の `## Decisions so far` に要点とリンクを足す（`save-issue <map> --body-file -` で本文を更新）。

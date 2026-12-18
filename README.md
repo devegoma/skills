@@ -14,6 +14,8 @@
 
 ask-matt、code-review、codebase-design、diagnosing-bugs、domain-modeling、grill-with-docs、implement、implement-spec、improve-codebase-architecture、pr、prototype、research、retro、setup-matt-pocock-skills、tdd、to-spec、to-tickets、triage、wayfinder、wizard
 
+このほか、上のスキルが呼び出す grilling と writing-for-agents を、同じコミットの `skills/productivity` からコピーしています。
+
 ## archive/skills のスキル
 
 - [plan-checklist](archive/skills/plan-checklist/): 作業計画書とチェックリストを作成・更新します。作成・更新後は [yomiyasu](https://github.com/nanaism/yomiyasu) スキルで日本語を推敲します。
