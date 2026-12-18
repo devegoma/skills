@@ -1,5 +1,5 @@
 interface:
   display_name: "Implement Spec"
-  short_description: "Developer Bot: 仕様とチケット群を Worker で PR にする"
+  short_description: "Developer Bot: 仕様とチケット群をチケットごとの PR にする"
 policy:
   allow_implicit_invocation: false
