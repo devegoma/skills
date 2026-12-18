@@ -1,0 +1,5 @@
+interface:
+  display_name: "QA"
+  short_description: "QA Bot: デプロイ後の最新リリースを探索的テストし、不具合を起票して報告する"
+policy:
+  allow_implicit_invocation: false

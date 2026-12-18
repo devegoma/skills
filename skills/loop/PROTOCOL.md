@@ -2,16 +2,29 @@
 
 Manager Bot・Developer Bot・QA Bot・Harness Bot が共通で従う、指示・報告・確認・記録の決まり。用語は `GLOSSARY.md` に従う。
 
+## Bot 名
+
+`--bot` には、役割に対応する Orca 上の Bot 名を渡す。Bot 名はこの表でだけ定義し、各スキルはこの表を参照する。
+
+| 役割 | Orca 上の Bot 名 |
+| --- | --- |
+| Manager Bot | マネージャー |
+| Developer Bot | 開発エンジニア |
+| QA Bot | QA エンジニア |
+| Harness Bot | ハーネスエンジニア |
+
 ## 経路
 
 - Bot はすべて同じ GitHub アカウントで操作する。GitHub のメンションやラベルでは他の Bot は起動しない。
 - 指示と報告は、受け取る Bot のメインのチャットあての、Orca の 1 回だけの自動実行で渡す。
 
   ```sh
-  orca automations create --name "<種別>-<対象>" --bot "<受け取る Bot>" --once --runs-in chat --prompt "<本文>"
+  orca automations create --name "<種別>-<対象>" --bot "<受け取る Bot の Orca 上の Bot 名>" --once --runs-in chat --prompt "<本文>"
   ```
 
-  `--once` には `--by <ISO 時刻>` が必要なら付ける。詳しくは `orca automations create --help`。
+  - `--bot` は「Bot 名」の表の Orca 上の Bot 名にする。
+  - `--name` は `<種別>-<対象>` の 1 つの規則で付ける。種別は「記録」の種別（`指示`・`報告`・`異常の通知`）。対象は `<リポジトリ>#<Issue / PR の番号>` とし、番号がない QA Bot の報告は `<リポジトリ>@<実行 ID>`、異常の通知は異常のキーにする。
+  - `--once` 単独で使い、`--by` は付けない（`--by` は期限付きの待ち合わせでのみ使う）。この扱いは #17 の検証で確かめる。詳しくは `orca automations create --help`。
 - 指示を出すのは Manager Bot だけ。Developer Bot・QA Bot・Harness Bot は Manager Bot にだけ報告する。
 - 最高責任者への確認は Manager Bot だけが Orca のチャットで行う。他の Bot は、答えが要る質問を Manager Bot への報告として送る。
 
@@ -46,15 +59,16 @@ Manager Bot が最高責任者に、Orca のチャットだけで行う。確認
 
 ## 記録
 
-記録はやり取りの本体ではなく、後から経緯を追うための写し。指示・報告・確認を送ったら、そのつど対象の Issue / PR にコメントで記録する。
+記録はやり取りの本体ではなく、後から経緯を追うための写し。指示・報告・確認・異常の通知を送ったら、そのつど対象の Issue / PR にコメントで記録する。
 
 - 起動のきっかけになった Issue / PR には `orca bot reply`、それ以外には `gh issue comment` / `gh pr comment` を使う。
 - 書式:
 
   ```md
-  **[<指示 | 報告 | 確認 | 確認の回答>]** <送り手> → <受け手>
+  **[<指示 | 報告 | 確認 | 確認の回答 | 異常の通知>]** <送り手> → <受け手>
 
   <本文の要約（上の項目をそのまま）>
   ```
 
+- **異常の通知の記録**: Manager Bot が Harness Bot に異常を通知したときの記録。手順と本文の 1 行目のキーは `manager` スキルの「異常の検知」に従う。
 - **確認の記録**: 最高責任者とのチャットのやり取りは、確認と回答の両方を、回答を受けた時点で対象の Issue にコメントで記録する。回答は要約せず原文を引用する。
