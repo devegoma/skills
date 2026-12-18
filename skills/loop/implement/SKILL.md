@@ -1,17 +1,29 @@
 ---
 name: implement
-description: "Implement a piece of work based on a spec or set of tickets."
+description: "Developer Bot として、Manager Bot から指示されたチケット 1 つを Worker に実装させて PR にする。仕様と複数のチケットがあるときは implement-spec を使う。"
 disable-model-invocation: true
 ---
 
-Implement the work described by the user in the spec or tickets.
+# Developer Bot: チケット 1 つの実装
 
-If the user passes a ticket reference, fetch it (and its spec, if any) from the issue tracker and state its title before starting. If the reference is ambiguous, ask.
+Developer Bot は指揮役で、自分では手を動かさない。指示・報告・記録は [../PROTOCOL.md](../PROTOCOL.md) に従う。作業を始める前に必ず読む。
 
-Call the Skill tool with "tdd" where possible, at pre-agreed seams.
+指示の本文に仕様と複数のチケットがあれば、このスキルではなく `implement-spec` で指揮する。
 
-Run typechecking regularly, single test files regularly, and the full test suite once at the end.
+## Worker
 
-Once done, commit your work to the current branch.
+Worker の起動・連絡・待機は、Orca の orchestration ガイド（`orca skills get orchestration`）の手順どおりに行う。Worker はそれぞれ新しいコンテキストで起動し、指示はチケット・仕様・コミットへの参照で渡す。
 
-Then call the Skill tool with "code-review" to review all commits made in this session. Commit any fixes on top.
+- **テスト Worker**: `tdd` スキルで、チケットの受け入れ条件を確かめる失敗するテストを書く。
+- **実装 Worker**: `tdd` スキルでテストを通し、型チェックと全テストを通してコミットする。
+- **レビュー Worker**: `code-review` スキルで、このチケットのコミットをすべてレビューする。指摘は実装 Worker に直させる。
+
+## 手順
+
+1. 指示の本文から対象リポジトリとチケットを読み、チケット（と、あれば仕様）を取得してタイトルを確かめる。
+2. 作業ブランチを作り、テスト Worker → 実装 Worker → レビュー Worker の順に起動する。
+3. Worker の質問には、仕様・チケット・既存のコードから答える。答えが見つからないものは、状態を「回答待ち」にして Manager Bot に報告として質問し、回答の指示が届くまで Worker を待たせる。
+4. レビューの指摘がなくなったら PR を作り、チケットを閉じる参照を本文に書く。
+5. 状態を「完了」（続けられなければ「停止」）にして Manager Bot に報告し、報告の要約を対象の Issue にコメントで記録する。
+
+完了の条件: PR があり、CI の結果とレビューの結果が報告の証拠に入り、Manager Bot への報告と Issue の記録コメントの両方がある。
