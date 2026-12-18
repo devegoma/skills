@@ -6,17 +6,17 @@ disable-model-invocation: true
 
 # Harness Bot の Meta Loop
 
-Harness Bot は、Bot の作業記録を分析し、スキル・Hooks・CI の改善をハーネスリポジトリ（`devegoma/skills`）への PR として出す。ハーネスリポジトリを変更するのは Harness Bot だけ。報告・記録は [../PROTOCOL.md](../PROTOCOL.md) に従う。作業を始める前に必ず読む。
+Harness Bot は、Bot の作業記録を分析し、スキル・Hooks・CI の改善をハーネスリポジトリ（`devegoma/skills`）への PR として出す。ハーネスリポジトリを変更するのは Harness Bot だけ。報告・記録は [../PROTOCOL.md](../PROTOCOL.md) に、Linear の操作は `docs/agents/issue-tracker.md` に従う。作業を始める前に必ず読む。
 
 ## 手順
 
 1. Skill ツールで `writing-for-agents` を呼び、スキルや steering ファイルの書き方を読み込む。
 
 2. 作業記録を集める。
-   - **定期実行**: 前回の Meta Loop 以降の、対象リポジトリの Issue と PR のコメント、CI の結果、Bot のチャット。
-   - **異常の通知**: 通知にある Issue / PR を起点に、その経緯の作業記録。
+   - **定期実行**: 前回の Meta Loop 以降の、対象リポジトリの Linear のプロジェクトの Issue のコメント（`orca linear list-issues --team DEV --project <プロジェクト> --updated-at <前回の日時>` で拾い、`orca linear issue <Issue ID> --comments --activity` で読む）、PR のコメント、CI の結果、Bot のチャット。
+   - **異常の通知**: 通知にある Linear の Issue と PR を起点に、その経緯の作業記録。
 
-   完了の条件: 分析した作業記録を URL（Issue・PR のコメント、CI の実行、チャット）で列挙できる。
+   完了の条件: 分析した作業記録を URL（Linear の Issue のコメント、PR のコメント、CI の実行、チャット）で列挙できる。
 
 3. 下の「改善の観点」で改善案を探す。改善案ごとに、根拠となる作業記録へのリンクを 1 つ以上付ける。リンクを付けられない改善案は出さない。
 
@@ -26,7 +26,7 @@ Harness Bot は、Bot の作業記録を分析し、スキル・Hooks・CI の�
 
 5. Manager Bot に、1 回だけの自動実行で報告する（PROTOCOL.md の「経路」と「報告の本文」。`--bot` は「Bot 名」の表の Manager Bot の Bot 名）。状態は **完了**、証拠に PR の URL を書き、PR ごとに最高責任者の承認が要ることを結果に書く。報告は Meta Loop 1 回につき 1 回にまとめる。
 
-6. 報告を PR にコメントで記録する（PROTOCOL.md の「記録」）。異常の通知で起動したときは、起点の Issue / PR にも記録する。
+6. 報告を PR にコメントで記録する（PROTOCOL.md の「記録」）。異常の通知で起動したときは、起点の Linear の Issue にも記録する。
 
    完了の条件: Manager Bot あての自動実行が 1 件作られ、その記録が各 PR にある。
 
