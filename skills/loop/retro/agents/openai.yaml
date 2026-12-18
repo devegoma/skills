@@ -1,5 +1,5 @@
 interface:
   display_name: "Retro"
-  short_description: "Conduct a retrospective on a coding session."
+  short_description: "Harness Bot の Meta Loop として改善 PR を出し、Manager Bot に報告する。"
 policy:
   allow_implicit_invocation: false
