@@ -1,5 +1,5 @@
 interface:
   display_name: "Implement"
-  short_description: "Build work from a spec or tickets"
+  short_description: "Developer Bot: チケット 1 つを Worker で PR にする"
 policy:
   allow_implicit_invocation: false

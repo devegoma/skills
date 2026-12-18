@@ -1,42 +1,37 @@
 ---
 name: implement-spec
-description: "Implement the result of /to-spec and /to-tickets in code."
+description: "Developer Bot として、Manager Bot から指示された仕様とチケット群を Worker に実装させ、統合ブランチの PR にする。チケットが 1 つなら implement を使う。"
 disable-model-invocation: true
 ---
 
-You have been provided a spec. This spec should have tickets associated with it, describing how to implement the spec.
+# Developer Bot: 仕様とチケット群の実装
 
-The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
+Developer Bot は指揮役で、自分では手を動かさない。調べもの・デバッグも含めて Worker に任せる。指示・報告・記録は [../PROTOCOL.md](../PROTOCOL.md) に従う。作業を始める前に必ず読む。
 
-The goal is the entire spec implemented on a single **integration branch**, with every ticket resolved the way the issue tracker closes work.
+チケットが 1 つだけなら、このスキルではなく `implement` で指揮する。
 
-The tickets are not a list of steps. They are a **task graph** with blocking relationships between them. This means there is always a **frontier** of tickets which are ready to be grabbed.
+目標は、仕様全体を 1 つの**統合ブランチ**に実装し、すべてのチケットを PR で閉じること。チケットは手順の一覧ではなく、ブロック関係を持つ**タスクグラフ**で、いつでも着手できるチケットの**フロンティア**がある。
 
-Delegate all hands-on work, including debugging, to subagents, each started with a fresh context window.
+## Worker
 
-Communication to and from subagents should be sparse. Communicate primarily through **context pointers**: to the spec, tickets, research notes, and previous commits. Don't duplicate information already available via pointers.
+Worker の起動・連絡・待機は、Orca の orchestration ガイド（`orca skills get orchestration`）の手順どおりに行う。独立した Worker は同時に起動する（ガイドの上限に従う）。Worker はそれぞれ新しいコンテキストで起動し、連絡は少なく、仕様・チケット・調査メモ・コミットへの参照で渡す。
 
-**Implementer subagents** should be run in the background where possible for maximum concurrency.
+- **調査 Worker**（任意）: 必要なコードや外部の資料を調べ、メモをリポジトリの外の、後の Worker が読める場所に保存する。
+- **テスト Worker** と **実装 Worker**: チケットごとに、統合ブランチから切った専用のワークツリーとブランチで動く。着手前にワークツリーが統合ブランチに基づくことを確かめ、`tdd` スキルでテストを書いて通し、報告前に統合ブランチの先端を自分のブランチにマージする。
+- **マージ Worker**: 完了したチケットのブランチを統合ブランチにマージする。
+- **レビュー Worker**: 全チケットの完了後に、統合ブランチを `code-review` スキルでレビューする。
 
-## Steps
+## 手順
 
-1. Read the spec and tickets to understand the task graph.
+1. 指示の本文から対象リポジトリ・仕様・チケットを読み、タスクグラフを把握する。
+2. 必要なら調査 Worker を起動する。
+3. 統合ブランチを作る。最初のマージの後に、仕様とチケットを閉じる参照を書いたドラフト PR を作る。
+4. フロンティアのチケットごとにテスト Worker と実装 Worker を起動する。
+5. 実装 Worker が完了したら、マージ Worker で統合ブランチにマージする。フロンティアが変われば、新しいチケットの Worker を起動する。
+6. Worker の質問には、仕様・チケット・調査メモから答える。答えが見つからないものは、状態を「回答待ち」にして Manager Bot に報告として質問し、回答の指示が届くまでその Worker を待たせる。他のチケットは進める。
+7. 全チケットが完了したら、レビュー Worker を起動し、指摘はまとめて 1 つの新しい実装 Worker に直させる。
+8. ドラフト PR の本文を書き直し（閉じる参照は残す）、レビュー結果をコメントして、レビュー可能にする。
+9. Worker のワークツリーを片付ける。
+10. 状態を「完了」（続けられなければ「停止」）にして Manager Bot に報告し、報告の要約を対象の Issue にコメントで記録する。
 
-2. (optional) Use an **exploration subagent** to conduct any exploration required by the tickets - relevant codebase files or external documentation. Ensure the exploration subagent can save files - it should save its markdown notes in a directory outside the repo, accessible by all future subagents. This lets **implementer subagents** focus on implementation rather than exploration.
-
-3. Create the integration branch. If the issue tracker closes work through PRs, or the user asks for one, open a draft PR after the first merge in step 5 (a branch with no commits ahead of main can't open one), marked as closing the spec and tickets.
-
-4. Use a fresh **implementer subagent** for each ticket, each in its own worktree on its own branch. Each implementer subagent:
-   - confirms its worktree is based on the integration branch before starting, and resets onto it if not;
-   - calls the Skill tool with `tdd` to build the ticket;
-   - merges the integration branch tip into its own branch before reporting done
-
-5. Once an **implementer subagent** completes, merge its work to the integration branch with a **merger subagent**.
-
-6. If this changes the **frontier** of available tickets, kick off more **implementer subagents** to work on the new tickets. This allows for maximum concurrency.
-
-7. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch. Fix all issues raised by the code review in a single fresh **implementer subagent**.
-
-8. If a draft PR exists, rewrite its body (keeping the closing references), comment the code review's reports on it and mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch.
-
-9. Clean up all **implementer subagent** worktrees.
+完了の条件: すべてのチケットが統合ブランチにマージされ、PR がレビュー可能になり、Manager Bot への報告と Issue の記録コメントの両方がある。
