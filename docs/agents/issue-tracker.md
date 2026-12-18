@@ -6,6 +6,7 @@
 - **プロジェクト**: 対象リポジトリごとに 1 つ。プロジェクト名はリポジトリ名（例 `dailygreen`）。起票では必ず `--project` を付ける。
 - **ツール**: Orca の `orca linear` コマンドを使う。オプションの詳細は `orca linear <コマンド> --help` で確かめる。`orca linear` が使えない環境では、Linear の MCP ツール（`save_issue`・`list_issues`・`save_comment` など）で同じ操作をする。
 - **PR との連携**: Linear の GitHub 連携で Issue と PR をつなぐ。PR の本文に Issue ID を書く（閉じるなら `Closes DEV-12`、参照だけなら `Refs DEV-12`）。ブランチ名に Issue ID を入れてもよい。
+- **GitHub Issue との同期**: プロジェクトの Issue は、対象リポジトリの GitHub Issue と双方向に同期される。Linear に起票すると同じ内容の GitHub Issue が自動でできる。Issue の操作（起票・コメント・ラベル・ステータス・クローズ）は Linear だけで行い、同期でできた GitHub Issue には触れない。GitHub 側で閉じると Linear 側も Canceled になる。重複の確認も Linear の Issue だけを見る。
 
 ## 操作
 
