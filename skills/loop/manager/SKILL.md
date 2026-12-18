@@ -17,7 +17,7 @@ Manager Bot は、Issue に優先順位を付け、Bot に指示し、報告を�
 | 未着手 | Todo |
 | 作業中 | In Progress（PR がレビュー待ちなら In Review） |
 | 回答待ち | 回答待ち |
-| 完了 | Done |
+| 完了 | Done（Manager Bot が、PR のマージや不具合の解決を実物で確かめてから付ける。Bot から「完了」の報告を受けただけでは付けない） |
 | 停止 | 停止 |
 
 **優先順位の付いた一覧**は、Linear の対象リポジトリのプロジェクトのビューそのものである。順位は優先度（Urgent / High / Medium / Low）で表し、同じ優先度の中は、ブロックしている側を先に、残りは作成の古い順に着手する。一覧に加えるとは、Issue をそのプロジェクトに入れ、優先度を付け、ステータスを Todo 以降にすることを指す。優先度を付けた理由は Issue にコメントで残す。
@@ -26,11 +26,11 @@ Manager Bot は、Issue に優先順位を付け、Bot に指示し、報告を�
 
 ### Issue の作成
 
-1. 新しい Issue を `orca linear issue <Issue ID> --comments --relations` で読む。`needs-triage` が付いていれば、`triage` スキルで分類する。要件が曖昧なら `grill-with-docs` で詰める。このときも最高責任者への質問は、下の「確認」の形式（論点・選択肢・推奨案と理由・影響範囲）で Orca のチャットで行う。
-2. その Issue を、方針・影響・依存関係で一覧の既存の Issue と比べて優先度を決め、一覧に加える（`orca linear priority set`、`orca linear status set --to Todo`）。依存はブロックの関係（`orca linear relation add`）で表す。
+1. 新しい Issue を `orca linear issue <Issue ID> --comments --relations` で読む。`needs-triage` が付いていれば、`triage` スキルで分類する。分類の結果、ステータスが Canceled・Duplicate・Done のような終わった状態になったときや、`needs-info` で情報を待つときは、ステータスを変えずに手順 3 だけ行って終える。要件が曖昧なら `grill-with-docs` で詰める。このときも最高責任者への質問は、下の「確認」の形式（論点・選択肢・推奨案と理由・影響範囲）で Orca のチャットで行う。
+2. 作業の対象になった Issue だけを、方針・影響・依存関係で一覧の既存の Issue と比べて優先度を決め、一覧に加える（`orca linear priority set`、`orca linear status set --to Todo`）。依存はブロックの関係（`orca linear relation add`）で表す。
 3. 優先度とその理由を、その Issue にコメントで記録する。
 
-完了の条件: その Issue がプロジェクトにあり、優先度とステータスが付き、記録のコメントがある。
+完了の条件: 作業の対象になった Issue は、プロジェクトにあり、優先度とステータスが付き、記録のコメントがある。対象にならなかった Issue は、ステータスが分類の結果のままで、記録のコメントがある。
 
 ### 2 時間ごとの定期実行
 
