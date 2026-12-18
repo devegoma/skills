@@ -4,7 +4,7 @@ Manager Bot・Developer Bot・QA Bot・Harness Bot が共通で従う、指示�
 
 ## Bot 名
 
-`--bot` には、役割に対応する Orca 上の Bot 名を渡す。Bot 名はこの表でだけ定義し、各スキルはこの表を参照する。
+`--to "bot:<Bot 名>"` には、役割に対応する Orca 上の Bot 名を渡す。Bot 名はこの表でだけ定義し、各スキルはこの表を参照する。
 
 | 役割 | Orca 上の Bot 名 |
 | --- | --- |
@@ -16,15 +16,15 @@ Manager Bot・Developer Bot・QA Bot・Harness Bot が共通で従う、指示�
 ## 経路
 
 - Bot はすべて同じ GitHub と Linear のアカウントで操作する。メンションやラベルでは他の Bot は起動しない。
-- 指示と報告は、受け取る Bot のメインのチャットあての、Orca の 1 回だけの自動実行で渡す。
+- 指示・報告・確認は、受け取る Bot あてに `orca orchestration send` で渡す。
 
   ```sh
-  orca automations create --name "<種別>-<対象>" --bot "<受け取る Bot の Orca 上の Bot 名>" --once --runs-in chat --prompt "<本文>"
+  orca orchestration send --to "bot:<受け取る Bot の Orca 上の Bot 名>" --type handoff --subject "<種別>-<対象>" --body-file <本文のファイル>
   ```
 
-  - `--bot` は「Bot 名」の表の Orca 上の Bot 名にする。
-  - `--name` は `<種別>-<対象>` の 1 つの規則で付ける。種別は「記録」の種別（`指示`・`報告`・`異常の通知`）。対象は Linear の Issue ID（例 `DEV-12`）か、Issue のない PR なら `<リポジトリ>#<PR の番号>` とし、番号がない QA Bot の報告は `<リポジトリ>@<実行 ID>`、異常の通知は異常のキーにする。
-  - `--once` 単独で使い、`--by` は付けない（`--by` は期限付きの待ち合わせでのみ使う）。この扱いは #17 の検証で確かめる。詳しくは `orca automations create --help`。
+  - `--to` の `bot:` の後ろは「Bot 名」の表の Orca 上の Bot 名にする。
+  - `--type` は、指示と報告は `handoff`、答えを求める質問は `question` にする。`status` は受け取る Bot を起こさないので使わない。詳しくは `orca orchestration send --help`。
+  - `--subject` は `<種別>-<対象>` の 1 つの規則で付ける。種別は「記録」の種別（`指示`・`報告`・`異常の通知`）。対象は Linear の Issue ID（例 `DEV-12`）か、Issue のない PR なら `<リポジトリ>#<PR の番号>` とし、番号がない QA Bot の報告は `<リポジトリ>@<実行 ID>`、異常の通知は異常のキーにする。
 - 指示を出すのは Manager Bot だけ。Developer Bot・QA Bot・Harness Bot は Manager Bot にだけ報告する。
 - 最高責任者への確認は Manager Bot だけが Orca のチャットで行う。他の Bot は、答えが要る質問を Manager Bot への報告として送る。
 
