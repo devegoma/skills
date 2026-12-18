@@ -12,9 +12,9 @@
 
 ## skills/loop のスキル
 
-ask-matt、code-review、codebase-design、diagnosing-bugs、domain-modeling、grill-with-docs、implement、implement-spec、improve-codebase-architecture、pr、prototype、research、retro、setup-matt-pocock-skills、tdd、to-spec、to-tickets、triage、wayfinder、wizard
+ask-matt、code-review、codebase-design、diagnosing-bugs、domain-modeling、grill-with-docs、implement、implement-spec、improve-codebase-architecture、pr、prototype、research、retro、setup-matt-pocock-skills、tdd、to-spec、to-tickets、triage、wayfinder
 
-このほか、上のスキルが呼び出す grilling と writing-for-agents を、同じコミットの `skills/productivity` からコピーしています。
+このほか、上のスキルが呼び出す grilling と writing-for-agents を、同じコミットの `skills/productivity` からコピーしています。engineering の wizard は、Bot のループで使わないため入れていません。
 
 ## archive/skills のスキル
 
